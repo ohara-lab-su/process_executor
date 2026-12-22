@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## v0.1.5 (2026-12-22)
+
+- Exposed the installed distribution version through the package
+  `__version__` and `version.py`'s `version()`. Manage the version in
+  pyproject.toml.
+  <!-- modified by Kengo NAKADA (kengo.nakada@gmail.com) -->
+
 ## v0.1.2
 
 ### Documentation / GitHub Pages
