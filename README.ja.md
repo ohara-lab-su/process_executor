@@ -1014,3 +1014,7 @@ ProcessExecutor が担当するものは次である。
 - process-safe rotating log aggregation
 
 この責務境界を維持することが、現在の設計上の中心である。
+
+## 作者
+
+K.NAKADA (kengo.nakada@gmail.com,kengo.nakada@mat.shimane-u.ac.jp)
