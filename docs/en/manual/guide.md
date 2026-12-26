@@ -3,7 +3,7 @@
 
 `process-executor` is an execution layer that runs ordinary Python class method calls as jobs in multiprocessing worker processes.
 
-This Pages document was written from the supplied implementations of `executor.py` and `shared_context.py` alone. The existing README and CHANGELOG were not used as sources for this description.
+`executor.py` schedules and runs jobs. `shared_context.py` provides access to the state shared by the workers.
 
 The purpose of this library is not to turn an existing class into a class specifically designed for multiprocessing. Instead, it creates one instance of an ordinary class inside each worker process, resolves the handler name received from a Queue to a method using `getattr()`, and executes that method as a job.
 
@@ -1431,7 +1431,7 @@ The constructor accepts a `logger` argument and retains it as:
 self._logger = logger
 ```
 
-However, the supplied source contains no logging calls that use `_logger`.
+`ProcessExecutor` retains `_logger` but does not call it.
 
 Nor does it contain code that passes the logger to the worker main function.
 
@@ -2739,6 +2739,8 @@ The API listing is generated mechanically from source, while the manual explains
 # 120. Source-derived API inspection
 
 ## `__init__`
+The method lists summarize the syntax tree. Sphinx generates the API reference from the Python modules.
+
 Source line: `182`
 
 Calls appearing in the implementation:
@@ -2760,7 +2762,6 @@ Explicit raises:
 - `ValueError('worker_args is only valid with worker_class')`
 - `ValueError('worker_kwargs is only valid with worker_class')`
 
-This list is supplementary information extracted from the supplied source AST. Sphinx autodoc generates the authoritative API representation from source at build time.
 
 ## `shared_context`
 Source line: `248`
@@ -2773,7 +2774,6 @@ Calls appearing in the implementation:
 
 - `SharedContext`
 
-This list is supplementary information extracted from the supplied source AST. Sphinx autodoc generates the authoritative API representation from source at build time.
 
 ## `submit`
 Source line: `257`
@@ -2799,7 +2799,6 @@ Explicit raises:
 - `TypeError('handler must be str')`
 - `ValueError('handler must not be empty')`
 
-This list is supplementary information extracted from the supplied source AST. Sphinx autodoc generates the authoritative API representation from source at build time.
 
 ## `state`
 Source line: `296`
@@ -2813,7 +2812,6 @@ Calls appearing in the implementation:
 - `metadata.get`
 - `self.job`
 
-This list is supplementary information extracted from the supplied source AST. Sphinx autodoc generates the authoritative API representation from source at build time.
 
 ## `job`
 Source line: `305`
@@ -2827,7 +2825,6 @@ Calls appearing in the implementation:
 - `dict`
 - `self._jobs.get`
 
-This list is supplementary information extracted from the supplied source AST. Sphinx autodoc generates the authoritative API representation from source at build time.
 
 ## `jobs`
 Source line: `314`
@@ -2841,7 +2838,6 @@ Calls appearing in the implementation:
 - `dict`
 - `self._jobs.items`
 
-This list is supplementary information extracted from the supplied source AST. Sphinx autodoc generates the authoritative API representation from source at build time.
 
 ## `worker`
 Source line: `323`
@@ -2856,7 +2852,6 @@ Calls appearing in the implementation:
 - `self._replenish_workers`
 - `self._workers.get`
 
-This list is supplementary information extracted from the supplied source AST. Sphinx autodoc generates the authoritative API representation from source at build time.
 
 ## `workers`
 Source line: `333`
@@ -2871,7 +2866,6 @@ Calls appearing in the implementation:
 - `self._replenish_workers`
 - `self._workers.items`
 
-This list is supplementary information extracted from the supplied source AST. Sphinx autodoc generates the authoritative API representation from source at build time.
 
 ## `result`
 Source line: `343`
@@ -2894,7 +2888,6 @@ Explicit raises:
 - `RuntimeError(str(metadata.get('error')))`
 - `RuntimeError('job is not completed')`
 
-This list is supplementary information extracted from the supplied source AST. Sphinx autodoc generates the authoritative API representation from source at build time.
 
 ## `wait`
 Source line: `360`
@@ -2920,7 +2913,6 @@ Explicit raises:
 - `RuntimeError(str(metadata.get('error')))`
 - `TimeoutError('waiting for job timed out')`
 
-This list is supplementary information extracted from the supplied source AST. Sphinx autodoc generates the authoritative API representation from source at build time.
 
 ## `close`
 Source line: `391`
@@ -2939,12 +2931,10 @@ Calls appearing in the implementation:
 - `self._manager.shutdown`
 - `self._processes.values`
 
-This list is supplementary information extracted from the supplied source AST. Sphinx autodoc generates the authoritative API representation from source at build time.
 
 ## `__enter__`
 Source line: `412`
 
-This list is supplementary information extracted from the supplied source AST. Sphinx autodoc generates the authoritative API representation from source at build time.
 
 ## `__exit__`
 Source line: `415`
@@ -2953,7 +2943,6 @@ Calls appearing in the implementation:
 
 - `self.close`
 
-This list is supplementary information extracted from the supplied source AST. Sphinx autodoc generates the authoritative API representation from source at build time.
 
 ## `_start_workers`
 Source line: `418`
@@ -2967,7 +2956,6 @@ Calls appearing in the implementation:
 - `len`
 - `self._start_worker`
 
-This list is supplementary information extracted from the supplied source AST. Sphinx autodoc generates the authoritative API representation from source at build time.
 
 ## `_start_worker`
 Source line: `423`
@@ -2982,7 +2970,6 @@ Calls appearing in the implementation:
 - `self._mp_context.Process`
 - `uuid.uuid4`
 
-This list is supplementary information extracted from the supplied source AST. Sphinx autodoc generates the authoritative API representation from source at build time.
 
 ## `_replenish_workers`
 Source line: `443`
@@ -3003,7 +2990,6 @@ Calls appearing in the implementation:
 - `self._start_worker`
 - `self._workers.get`
 
-This list is supplementary information extracted from the supplied source AST. Sphinx autodoc generates the authoritative API representation from source at build time.
 
 ## `SharedContext`
 
@@ -3014,4 +3000,4 @@ This list is supplementary information extracted from the supplied source AST. S
 - `state`
 - `lock`
 
-The supplied source defines no additional methods or validation.
+`SharedContext` stores these objects without validating them.
