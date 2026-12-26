@@ -2474,131 +2474,63 @@ The context-manager form makes the resource lifecycle easier to express explicit
 
 # 112. API Reference
 
-The API Reference on these Pages is not maintained manually.
-
-On each build, `docs/build.sh` runs:
-
-```bash
-sphinx-apidoc \
-    -o docs/api \
-    src/process_executor \
-    -f \
-    --module-first
-```
-
-
-
-Sphinx `autodoc` then processes the generated `.rst` files.
-
-This automatically reflects the following source-code information on Pages:
-
-```text
-module
-class
-method
-signature
-type annotation
-docstring
-inheritance
-source view
-```
-
-
+Each module lists its classes, inheritance, method signatures, type annotations
+and docstrings. Follow the source link beside a definition to inspect its code.
 
 ---
 
-# 113. Roles of the Manual and Generated API Reference
+# 113. Job and worker state
 
-The generated API Reference identifies the available classes and methods, together with their signatures and docstrings.
+The queue hands jobs to workers. The executor keeps a separate record of
+each job, so `job(job_id)` still works after a worker takes a job from the queue.
+Use `jobs()` for job records and `workers()` for worker records. A worker can
+still appear as `dead` after its process has been removed from `_processes`.
 
-However, the following concepts are difficult to understand from individual source docstrings alone:
-
-```text
-Lifetime of a worker-local instance
-Difference between jobs and the Queue
-Difference between _processes and workers metadata
-Difference between worker recovery and job recovery
-Difference between wait timeout and execution cancellation
-Meaning of SharedContext.state
-Relationship between a single physical resource and worker_count
-```
-
-The manual explains these concepts.
-
-Thus, the manual is not a copy of the API listing.
+Each worker reuses its own instance for the lifetime of the process.
+Use `SharedContext.state` for values shared across workers. Whether several
+instances can operate the same instrument depends on the instrument.
+Increasing `worker_count` provides no exclusive access to the hardware.
 
 ---
 
-# 114. documentation build
+# 114. Building the API reference and guide
 
-For a local build, run the following from the repository root:
+Run this command from the repository root.
 
 ```bash
 bash docs/build.sh
 ```
 
+The script removes the previous `docs/_build` directory. For each language,
+`sphinx-apidoc -f --module-first` reads `src/process_executor` and writes
+`.rst` files under `docs/en/api/generated` or `docs/ja/api/generated`.
+Sphinx loads the public API through `autodoc`. The `sphinx-build` command
+renders the reference and guide together.
 
-
-The script performs these steps:
-
-```text
-Remove docs/api
-Remove docs/_build
-Generate API stubs with sphinx-apidoc
-Generate HTML with sphinx-build
-Create .nojekyll
-```
-
-
-
-The HTML output directory is:
-
-```text
-docs/_build/html/
-```
-
-
+The output directories are `docs/_build/html/en/` and `docs/_build/html/ja/`.
+The script also copies the English site to `docs/_build/html/` and creates
+`.nojekyll` there.
 
 ---
 
-# 115. GitHub Pages Workflow
+# 115. Publishing to GitHub Pages
 
-The delivered artifact uses the requested path:
-
-```text
-github/workflows/pages.yml
-```
-
-
-
-In the actual GitHub repository, GitHub Actions requires the file at:
-
-```text
-.github/workflows/pages.yml
-```
-
-
-
-The workflow is triggered by pushes to main or manual dispatch. It installs Python and the documentation dependencies, runs `docs/build.sh`, and deploys the resulting HTML as a Pages artifact.
+A push to `main` or a manual run starts `.github/workflows/pages.yml`.
+The workflow installs Python and the documentation dependencies, runs
+`bash docs/build.sh` and publishes `docs/_build/html`.
 
 ---
 
-# 116. Keeping Source and Documentation in Sync
+# 116. Checking a job after a timeout
 
-Because the API reference is generated from the source at build time, additions and removals in the public API are reflected automatically.
+The ten seconds in `wait(job_id, timeout_sec=10)` limit how long the caller
+waits. A `TimeoutError` leaves the job active. Resubmitting it may repeat the
+operation. Check `state(job_id)` with the original ID. Once the state is
+`succeeded`, call `result(job_id)` to retrieve the result.
 
-The manual describes execution semantics and therefore requires manual updates when internal behavior changes.
-
-For example:
-
-```text
-Add job cancellation
-Add worker crash recovery
-Add a readiness barrier
-Add job purging
-```
-
-If such features are added, their methods will appear in the generated API, but their design implications must also be documented in the manual.
+The executor replaces dead workers through `_replenish_workers()` without
+resubmitting their interrupted jobs. A full worker pool does not establish
+that a particular job finished.
 
 ---
 
@@ -2730,11 +2662,13 @@ Process-safe critical section
     -> SharedContext.lock
 ```
 
-This separation provides a common worker pool, job IDs, state/result/error handling, worker observation, shared context, and shutdown without embedding multiprocessing infrastructure in existing classes.
+Workers can run existing classes. Use the job ID to retrieve the state,
+result or error. `ProcessExecutor` manages worker monitoring, shared data
+and shutdown.
 
-It is equally important not to mistake features absent from the current source—such as cancellation, priorities, persistent queues, remote execution, and automatic job recovery—for supported functionality.
-
-The API listing is generated mechanically from source, while the manual explains the execution model and boundaries of responsibility.
+The executor has no cancellation, priority scheduling, persistent queue,
+remote execution or automatic job recovery. It also has no readiness barrier
+for all workers or operation to purge individual job records.
 
 # 120. Source-derived API inspection
 
