@@ -2585,131 +2585,64 @@ context manager の方が lifecycle を明示しやすい構造です。
 
 # 112. API Reference
 
-この Pages の API Reference は手書きしません。
-
-`docs/build.sh` が build ごとに:
-
-```bash
-sphinx-apidoc \
-    -o docs/api \
-    src/process_executor \
-    -f \
-    --module-first
-```
-
-を実行します。
-
-生成された `.rst` を Sphinx `autodoc` が処理します。
-
-これにより source code の:
-
-```text
-module
-class
-method
-signature
-type annotation
-docstring
-inheritance
-source view
-```
-
-を機械的に Pages に反映します。
+モジュールごとにクラス、継承関係、メソッドの引数、型注釈、docstring を参照できます。
+実装を確認するには、各定義のソースへのリンクを開きます。
 
 ---
 
-# 113. 手動本文と自動 API の役割
+# 113. ジョブとワーカーの状態
 
-自動 API Reference が得意なのは「何という class/method があり、signature と docstring が何か」です。
+ジョブの実行順を管理するキューと、ジョブの状態を記録する領域は別です。
+キューから取り出された後も、`job(job_id)` で処理の状態を調べられます。
+`jobs()` はジョブの一覧、`workers()` はワーカーの記録を返します。
+`_processes` から終了したプロセスを取り除いた後も、ワーカーの記録には
+`dead` が残ります。
 
-一方、次は source の個々の docstring だけでは把握しにくい内容です。
-
-```text
-worker-local instance の寿命
-jobs と Queue の役割の違い
-_processes と workers metadata の違い
-worker recovery と job recovery の違い
-wait timeout と execution cancellation の違い
-SharedContext.state の意味
-single physical resource と worker_count の関係
-```
-
-これらをこの手動本文で説明します。
-
-したがって手動 Pages は API 一覧のコピーではありません。
+各ワーカーのインスタンスはそのプロセス内で再利用されます。
+ワーカー間で共有する値は `SharedContext.state` に置きます。
+同じ装置を複数のインスタンスから操作できるかどうかは装置側の制約によります。
+`worker_count` を増やしても、装置の排他制御は行われません。
 
 ---
 
-# 114. documentation build
+# 114. API と手引きの生成
 
-ローカルでは repository root から:
+リポジトリのルートで実行します。
 
 ```bash
 bash docs/build.sh
 ```
 
-を実行します。
+既存の `docs/_build` は削除されます。英語と日本語のそれぞれについて、
+`sphinx-apidoc -f --module-first` が `src/process_executor` から
+`docs/en/api/generated` と `docs/ja/api/generated` に定義用の
+`.rst` を生成します。Sphinx の `autodoc` が公開 API を読み込み、
+`sphinx-build` が手引きとともに HTML に変換します。
 
-script は:
-
-```text
-docs/api を削除
-docs/_build を削除
-sphinx-apidoc で API stub 生成
-sphinx-build で HTML 生成
-.nojekyll 作成
-```
-
-を行います。
-
-HTML 出力先は:
-
-```text
-docs/_build/html/
-```
-
-です。
+出力先は `docs/_build/html/en/` と `docs/_build/html/ja/` です。
+英語版は `docs/_build/html/` 直下にもコピーされ、同じ場所に
+`.nojekyll` が作成されます。
 
 ---
 
-# 115. GitHub Pages workflow
+# 115. GitHub Pages への公開
 
-成果物では指定どおり:
-
-```text
-github/workflows/pages.yml
-```
-
-として出力しています。
-
-実際の GitHub repository では GitHub Actions の規則に従って:
-
-```text
-.github/workflows/pages.yml
-```
-
-に配置する内容です。
-
-workflow は main push と手動実行を trigger にし、Python と documentation dependency を install し、`docs/build.sh` を実行し、生成 HTML を Pages artifact として deploy します。
+`.github/workflows/pages.yml` は `main` への push または手動実行で起動します。
+Python と文書生成用パッケージをインストールして `bash docs/build.sh` を実行し、
+`docs/_build/html` を公開します。
 
 ---
 
-# 116. source と documentation の同期
+# 116. 待ち時間を過ぎたジョブの確認
 
-API reference は build 時に source を解析するため、public API の追加・削除は自動生成部分へ反映されます。
+`wait(job_id, timeout_sec=10)` は完了を待つ時間を10秒に制限します。
+`TimeoutError` が発生してもジョブは取り消されません。再投入すると同じ操作が
+二度実行されるおそれがあります。元の ID で `state(job_id)` を調べ、
+`succeeded` なら `result(job_id)` で結果を取得できます。
 
-一方、この本文は execution semantics を説明するため、内部挙動を変更した場合には人間が更新する必要があります。
-
-例えば:
-
-```text
-job cancellation を追加
-worker crash recovery を追加
-readiness barrier を追加
-job purge を追加
-```
-
-した場合、自動 API には method が現れますが、その設計上の意味は本文へ追記する必要があります。
+終了したワーカーの補充と実行中だったジョブの復旧は別です。
+`_replenish_workers()` はワーカー数を戻しますが、処理中だったジョブを
+再投入しません。ワーカー数が戻ってもジョブの完了は保証されません。
 
 ---
 
@@ -2841,11 +2774,12 @@ process-safe critical section
     -> SharedContext.lock
 ```
 
-この分離によって、既存クラスへ multiprocessing infrastructure を埋め込まず、worker pool、job ID、state/result/error、worker observation、shared context、shutdown を共通化できます。
+既存のクラスをワーカー内で使い、ジョブ ID で実行状態、結果、エラーを取得できます。
+ワーカーの監視、共有データの管理、終了処理は `ProcessExecutor` が担います。
 
-同時に、現在の source が持たない cancellation、priority、persistent queue、remote execution、automatic job recovery 等を機能として誤認しないことも重要です。
-
-API の表面的な一覧は source から機械生成し、Pages 本文ではこの execution model と責務境界を説明する構成にしています。
+ジョブの取消し、優先度指定、キューの永続化、遠隔実行、障害時の自動再実行には
+対応していません。受付前の準備完了を全ワーカーで待ち合わせる機能や、
+個々のジョブの記録を消去する操作もありません。
 
 # 120. Source-derived API inspection
 
