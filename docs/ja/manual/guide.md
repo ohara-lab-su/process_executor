@@ -6,13 +6,13 @@
 :caption: Documentation
 
 quickstart
-api/modules
+../api/index
 ```
 
 
 `process-executor` は、通常の Python クラスのメソッド呼び出しを、multiprocessing の worker process 上で job として実行するための execution layer です。
 
-この Pages 本文は、今回与えられた `executor.py` と `shared_context.py` の実装だけを根拠として新規に記述しています。既存 README / CHANGELOG の文章は根拠として使用していません。
+`executor.py` がジョブの受付と実行を、`shared_context.py` がワーカー間で共有する状態の受け渡しを担います。
 
 このライブラリの中心は、既存クラスを multiprocessing 専用クラスへ作り替えることではありません。worker process の中に通常のクラス instance を一つ作り、Queue から届いた handler 名を `getattr()` で method に解決し、その method を job として実行します。
 
@@ -1516,7 +1516,7 @@ self._logger = logger
 
 として保持します。
 
-しかし今回の source 内では `_logger` を使った logging call はありません。
+`ProcessExecutor` は `_logger` を保持しますが、ログ出力には使いません。
 
 worker main に logger を渡す code もありません。
 
@@ -2850,6 +2850,8 @@ API の表面的な一覧は source から機械生成し、Pages 本文では�
 # 120. Source-derived API inspection
 
 ## `__init__`
+メソッド一覧は構文木から抽出したものです。APIリファレンスはSphinxがPythonモジュールから生成します。
+
 Source line: `182`
 
 実装中に現れる call:
@@ -2871,7 +2873,6 @@ Source line: `182`
 - `ValueError('worker_args is only valid with worker_class')`
 - `ValueError('worker_kwargs is only valid with worker_class')`
 
-この一覧は supplied source の AST から抽出した補助情報です。API の正式表示は Sphinx autodoc が build 時に source から生成します。
 
 ## `shared_context`
 Source line: `248`
@@ -2884,7 +2885,6 @@ Docstring:
 
 - `SharedContext`
 
-この一覧は supplied source の AST から抽出した補助情報です。API の正式表示は Sphinx autodoc が build 時に source から生成します。
 
 ## `submit`
 Source line: `257`
@@ -2910,7 +2910,6 @@ Docstring:
 - `TypeError('handler must be str')`
 - `ValueError('handler must not be empty')`
 
-この一覧は supplied source の AST から抽出した補助情報です。API の正式表示は Sphinx autodoc が build 時に source から生成します。
 
 ## `state`
 Source line: `296`
@@ -2924,7 +2923,6 @@ Docstring:
 - `metadata.get`
 - `self.job`
 
-この一覧は supplied source の AST から抽出した補助情報です。API の正式表示は Sphinx autodoc が build 時に source から生成します。
 
 ## `job`
 Source line: `305`
@@ -2938,7 +2936,6 @@ Docstring:
 - `dict`
 - `self._jobs.get`
 
-この一覧は supplied source の AST から抽出した補助情報です。API の正式表示は Sphinx autodoc が build 時に source から生成します。
 
 ## `jobs`
 Source line: `314`
@@ -2952,7 +2949,6 @@ Docstring:
 - `dict`
 - `self._jobs.items`
 
-この一覧は supplied source の AST から抽出した補助情報です。API の正式表示は Sphinx autodoc が build 時に source から生成します。
 
 ## `worker`
 Source line: `323`
@@ -2967,7 +2963,6 @@ Docstring:
 - `self._replenish_workers`
 - `self._workers.get`
 
-この一覧は supplied source の AST から抽出した補助情報です。API の正式表示は Sphinx autodoc が build 時に source から生成します。
 
 ## `workers`
 Source line: `333`
@@ -2982,7 +2977,6 @@ Docstring:
 - `self._replenish_workers`
 - `self._workers.items`
 
-この一覧は supplied source の AST から抽出した補助情報です。API の正式表示は Sphinx autodoc が build 時に source から生成します。
 
 ## `result`
 Source line: `343`
@@ -3005,7 +2999,6 @@ Docstring:
 - `RuntimeError(str(metadata.get('error')))`
 - `RuntimeError('job is not completed')`
 
-この一覧は supplied source の AST から抽出した補助情報です。API の正式表示は Sphinx autodoc が build 時に source から生成します。
 
 ## `wait`
 Source line: `360`
@@ -3031,7 +3024,6 @@ Docstring:
 - `RuntimeError(str(metadata.get('error')))`
 - `TimeoutError('waiting for job timed out')`
 
-この一覧は supplied source の AST から抽出した補助情報です。API の正式表示は Sphinx autodoc が build 時に source から生成します。
 
 ## `close`
 Source line: `391`
@@ -3050,12 +3042,10 @@ Docstring:
 - `self._manager.shutdown`
 - `self._processes.values`
 
-この一覧は supplied source の AST から抽出した補助情報です。API の正式表示は Sphinx autodoc が build 時に source から生成します。
 
 ## `__enter__`
 Source line: `412`
 
-この一覧は supplied source の AST から抽出した補助情報です。API の正式表示は Sphinx autodoc が build 時に source から生成します。
 
 ## `__exit__`
 Source line: `415`
@@ -3064,7 +3054,6 @@ Source line: `415`
 
 - `self.close`
 
-この一覧は supplied source の AST から抽出した補助情報です。API の正式表示は Sphinx autodoc が build 時に source から生成します。
 
 ## `_start_workers`
 Source line: `418`
@@ -3078,7 +3067,6 @@ Docstring:
 - `len`
 - `self._start_worker`
 
-この一覧は supplied source の AST から抽出した補助情報です。API の正式表示は Sphinx autodoc が build 時に source から生成します。
 
 ## `_start_worker`
 Source line: `423`
@@ -3093,7 +3081,6 @@ Docstring:
 - `self._mp_context.Process`
 - `uuid.uuid4`
 
-この一覧は supplied source の AST から抽出した補助情報です。API の正式表示は Sphinx autodoc が build 時に source から生成します。
 
 ## `_replenish_workers`
 Source line: `443`
@@ -3114,7 +3101,6 @@ Docstring:
 - `self._start_worker`
 - `self._workers.get`
 
-この一覧は supplied source の AST から抽出した補助情報です。API の正式表示は Sphinx autodoc が build 時に source から生成します。
 
 ## `SharedContext`
 
@@ -3125,4 +3111,4 @@ Docstring:
 - `state`
 - `lock`
 
-追加の method や validation は supplied source にはありません。
+`SharedContext` は各引数を検証せずに保持します。
