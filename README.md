@@ -573,9 +573,7 @@ process-executor/
 
 `tests/` contains the pytest test suite.
 
-`example/` contains samples and tutorials intended for direct execution.
-The PM2CD examples require `pm2cd` v0.1.6 or later and call
-`status.is_busy()` on the returned state.
+`example/` is not an installed package; it contains samples and tutorials intended for direct execution.
 
 `example/pm2cd/x1_multi/` preserves the previous PM2CD multi example replaced in v0.1.1. The current examples use `multi/` and `multi_shared/`.
 
