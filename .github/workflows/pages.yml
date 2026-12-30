@@ -34,7 +34,7 @@ jobs:
       - name: Install documentation dependencies
         run: |
           python -m pip install -U pip
-          python -m pip install sphinx myst-parser sphinx-rtd-theme linkify-it-py
+          python -m pip install sphinx myst-parser sphinx-rtd-theme "markdown-it-py[linkify]"
 
       - name: Build documentation
         run: bash docs/build.sh
