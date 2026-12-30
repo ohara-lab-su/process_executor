@@ -2,7 +2,8 @@
 
 ## v0.1.8 (2026-12-31)
 
-- v0.1.7 の変更を取り消し、PM2CD の直結・遠隔操作例10本を v0.1.6 の内容に戻した。
+- 直前の24時間に行った一連の修正に致命的な不具合が多数見つかったため、
+  v0.1.7 の変更を取り消し、PM2CD の直結・遠隔操作例10本を v0.1.6 の内容に戻した。
   `pm2cd` v0.1.5 または v0.1.8 で、取得した状態を `status.is_busy` で判定する。
   <!-- modified by K.NAKADA (kengo.nakada@gmail.com,kengo.nakada@mat.shimane-u.ac.jp) -->
 

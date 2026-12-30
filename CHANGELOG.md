@@ -2,7 +2,9 @@
 
 ## v0.1.8 (2026-12-31)
 
-- Reverted the v0.1.7 changes to all ten local and remote PM2CD examples.
+- Because numerous critical bugs were found in the changes made over the preceding
+  24 hours, this release reverts
+  the v0.1.7 changes to all ten local and remote PM2CD examples.
   As in v0.1.6, read `status.is_busy` as a boolean with `pm2cd` v0.1.5
   or v0.1.8.
   <!-- modified by K.NAKADA (kengo.nakada@gmail.com,kengo.nakada@mat.shimane-u.ac.jp) -->
