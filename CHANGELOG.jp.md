@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v0.1.7 (2026-12-30)
+
+- PM2CD の直結・遠隔操作例で、取得済みの状態を `status.is_busy()` で
+  判定する。この例には `pm2cd` v0.1.6 以降が必要。
+  <!-- modified by K.NAKADA (kengo.nakada@gmail.com,kengo.nakada@mat.shimane-u.ac.jp) -->
+
 ## v0.1.2
 
 ### Documentation / GitHub Pages

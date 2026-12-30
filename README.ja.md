@@ -586,7 +586,9 @@ process-executor/
 
 `tests/` は pytest の test suite である。
 
-`example/` は install package ではない。直接実行する sample / tutorial 用 directory である。
+`example/` は直接実行するサンプルのディレクトリである。
+PM2CD の例を使うには `pm2cd` v0.1.6 以降が必要で、取得済みの状態を
+`status.is_busy()` と呼んで判定する。
 
 `example/pm2cd/x1_multi/` は v0.1.1 で置き換えた旧 PM2CD multi example の保存用 directory である。現在の example は `multi/` と `multi_shared/` を使用する。
 

@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v0.1.7 (2026-12-30)
+
+- The local and remote PM2CD examples now call `status.is_busy()` on the
+  returned state. The examples require `pm2cd` v0.1.6 or later.
+  <!-- modified by K.NAKADA (kengo.nakada@gmail.com,kengo.nakada@mat.shimane-u.ac.jp) -->
+
 ## v0.1.6 (2026-12-24)
 
 - bugfix
