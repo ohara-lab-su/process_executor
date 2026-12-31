@@ -7,17 +7,28 @@
   the v0.1.7 changes to all ten local and remote PM2CD examples.
   As in v0.1.6, read `status.is_busy` as a boolean with `pm2cd` v0.1.5
   or v0.1.8.
+  The only differences between `main` just before the [v0.1.7](https://github.com/ohara-lab-su/process_executor/pull/28)
+  update and the [v0.1.8 rollback](https://github.com/ohara-lab-su/process_executor/pull/29) are the version
+  in `pyproject.toml` and the changelogs. The v0.1.7 tag remains in place.
   <!-- modified by K.NAKADA (kengo.nakada@gmail.com,kengo.nakada@mat.shimane-u.ac.jp) -->
 
 ## v0.1.7 (2026-12-30)
 
 - The local and remote PM2CD examples now call `status.is_busy()` on the
   returned state. The examples require `pm2cd` v0.1.6 or later.
+  The method call applies to `pm2cd` v0.1.6 and v0.1.7. The original
+  “or later” requirement no longer applies as of `pm2cd` v0.1.8.
+  With `pm2cd` v0.1.8, use the `process_executor` v0.1.8 examples and read
+  `status.is_busy` without parentheses.
   <!-- modified by K.NAKADA (kengo.nakada@gmail.com,kengo.nakada@mat.shimane-u.ac.jp) -->
 
 ## v0.1.6 (2026-12-24)
 
 - bugfix
+
+  Both READMEs added the author’s name and contact details.
+  The implementation and the PM2CD examples were unchanged from v0.1.5.
+  This was the baseline for restoring the examples in v0.1.8.
   <!-- modified by K.NAKADA (kengo.nakada@gmail.com,kengo.nakada@mat.shimane-u.ac.jp) -->
 
 ## v0.1.5 (2026-12-22)

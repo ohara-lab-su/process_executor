@@ -5,12 +5,24 @@
 - 直前の24時間に行った一連の修正に致命的な不具合が多数見つかったため、
   v0.1.7 の変更を取り消し、PM2CD の直結・遠隔操作例10本を v0.1.6 の内容に戻した。
   `pm2cd` v0.1.5 または v0.1.8 で、取得した状態を `status.is_busy` で判定する。
+  [v0.1.7 の変更](https://github.com/ohara-lab-su/process_executor/pull/28)を取り込む直前の `main` と、
+  [復元版 v0.1.8](https://github.com/ohara-lab-su/process_executor/pull/29) の差は、
+  `pyproject.toml` の版番号と変更履歴に限られる。v0.1.7 のタグも残した。
   <!-- modified by K.NAKADA (kengo.nakada@gmail.com,kengo.nakada@mat.shimane-u.ac.jp) -->
 
 ## v0.1.7 (2026-12-30)
 
 - PM2CD の直結・遠隔操作例で、取得済みの状態を `status.is_busy()` で
   判定する。この例には `pm2cd` v0.1.6 以降が必要。
+  この「以降」は公開時の記載で、`status.is_busy()` を使えるのは
+  `pm2cd` v0.1.6 と v0.1.7 である。
+  `pm2cd` v0.1.8 では、`process_executor` v0.1.8 の例に従い、括弧を付けずに読む。
+  <!-- modified by K.NAKADA (kengo.nakada@gmail.com,kengo.nakada@mat.shimane-u.ac.jp) -->
+
+## v0.1.6 (2026-12-24)
+
+- 日英の README に著者名と連絡先を追記した。ライブラリと PM2CD の操作例は
+  v0.1.5 と同じで、後に v0.1.8 で操作例を戻す際の基準になった。
   <!-- modified by K.NAKADA (kengo.nakada@gmail.com,kengo.nakada@mat.shimane-u.ac.jp) -->
 
 ## v0.1.2
